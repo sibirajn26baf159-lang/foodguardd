@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FOODGUARD AI – Smart Food Waste Prevention</title>
+<style>
+:root{--bg:#eef1ec;--panel:#fbfcfa;--ink:#1b2a24;--mute:#5b6b63;--line:#d3dbd2;--leaf:#2f8f5b;--leaf-d:#1f6a42;--amber:#b9770a;--lcd:#c9d8b6;--lcd-ink:#1d3a24;--bar:#2f8f5b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--panel:#1a2520;--ink:#e6efe9;--mute:#98aaa0;--line:#2c3b34;--leaf:#4fbf83;--leaf-d:#7fd9a8;--amber:#e6a73a;--lcd:#9fb58c;--lcd-ink:#10281a;--bar:#4fbf83;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a16;--panel:#1a2520;--ink:#e6efe9;--mute:#98aaa0;--line:#2c3b34;--leaf:#4fbf83;--leaf-d:#7fd9a8;--amber:#e6a73a;--lcd:#9fb58c;--lcd-ink:#10281a;--bar:#4fbf83;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:18px;align-items:center;overflow-x:auto;padding-top:12px;padding-bottom:12px;white-space:nowrap}
+nav b{font-size:17px;margin-right:auto;color:var(--leaf-d)}nav a{color:var(--mute);text-decoration:none;font-size:14px}nav a:hover,nav a:focus-visible{color:var(--ink)}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+p.lead{color:var(--mute);margin:0 0 22px;max-width:60ch}
+section{padding:46px 0;border-top:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;align-items:center;padding:44px 0}
+.flow{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0;font-weight:600}
+.flow span{padding:6px 14px;border-radius:99px;border:1px solid var(--leaf);color:var(--leaf-d)}
+.scale{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.lcd{background:var(--lcd);color:var(--lcd-ink);border-radius:10px;padding:14px 18px;text-align:right;font:700 clamp(40px,8vw,60px)/1 ui-monospace,Consolas,monospace;box-shadow:inset 0 3px 8px rgba(0,0,0,.25)}
+.lcd small{display:block;font:600 13px system-ui,sans-serif;text-align:left;opacity:.8;margin-bottom:6px}
+.status{margin:12px 2px;font-size:14px;color:var(--mute);min-height:22px}.status.ok{color:var(--leaf-d);font-weight:600}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,select,input{font:inherit;color:var(--ink)}
+button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+button:hover{border-color:var(--leaf)}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+button.p{background:var(--leaf);color:#fff;border-color:var(--leaf);font-weight:600}
+input,select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat{font-size:32px;font-weight:700;letter-spacing:-.02em}.stat small{font-size:14px;color:var(--mute);font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.bar{display:grid;grid-template-columns:90px 1fr 64px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--bar);transition:width .5s}
+.bar div{background:var(--line);border-radius:7px}
+.log{list-style:none;margin:10px 0 0;padding:0;max-height:150px;overflow:auto;font-size:14px;color:var(--mute)}.log li{padding:5px 0;border-bottom:1px solid var(--line)}
+.rec{font-size:44px;font-weight:700;color:var(--leaf-d);letter-spacing:-.02em}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.alert{border-left:4px solid var(--amber);padding:10px 14px;margin-top:12px;background:var(--panel);border-radius:0 10px 10px 0;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+footer{padding:28px 0;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:760px){.hero,.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>FOODGUARD AI</b><a href="#monitor">Live monitor</a><a href="#analysis">Food analysis</a><a href="#predictor">Demand predictor</a><a href="#surplus">Surplus alert</a><a href="#savings">Savings</a></div></nav>
+
+<main class="wrap">
+<div class="hero">
+ <div>
+  <h1>Weigh the waste. Cook the right amount.</h1>
+  <p class="lead">FOODGUARD AI pairs a smart weighing station in the canteen kitchen with software that predicts demand and recommends how much to cook for the next meal.</p>
+  <div class="flow"><span>Measure</span><span>Predict</span><span>Prevent</span></div>
+ </div>
+ <div class="scale" id="monitor" aria-label="Smart Station demo">
+  <div class="lcd" aria-live="polite"><small id="cont">No container</small><span id="disp">0.000</span> kg</div>
+  <div class="status" id="stat">Place a container on the platform to begin.</div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:12px">
+   <div><label for="dish">Dish being weighed</label><select id="dish"></select></div>
+   <div><label for="gram">Add custom grams</label><input id="gram" type="number" min="1" placeholder="e.g. 250"></div>
+  </div>
+  <div class="btns">
+   <button onclick="place()">Place container</button><button class="p" onclick="tare()">TARE</button>
+   <button onclick="addG(100)">+100 g</button><button onclick="addG(500)">+500 g rice</button>
+   <button onclick="addG(+gram.value||0)">Add</button><button onclick="clearScale()">Remove</button>
+  </div>
+ </div>
+</div>
+
+<section>
+ <h2>Live Waste Monitor</h2>
+ <p class="lead">Every stable reading from the Smart Station appears here within seconds. This demo page simulates the ESP32 scale; on the real device the same readings arrive from the cloud.</p>
+ <div class="grid">
+  <div class="card"><div class="stat" id="today">0.00 <small>kg today</small></div></div>
+  <div class="card"><div class="stat" id="count">0 <small>readings sent</small></div></div>
+  <div class="card"><div class="stat" id="meals">0 <small>meals’ worth of food</small></div></div>
+ </div>
+ <ul class="log" id="log"><li>No readings yet.</li></ul>
+ <p class="note">How the station works: staff place a container, press TARE, add leftover food, and the ESP32 reads the weight. After a stable reading it sends the data to the website.</p>
+</section>
+
+<section id="analysis">
+ <h2>AI Food Analysis</h2>
+ <p class="lead">Identifies the dishes that are wasted most often, using this week’s canteen sample data plus every reading you send above.</p>
+ <div id="bars"></div>
+ <div class="alert" id="top"></div>
+</section>
+
+<section id="predictor">
+ <h2>Demand Predictor</h2>
+ <p class="lead">Enter tomorrow’s details and get a recommended cooking quantity. Change the attendance and watch the number move.</p>
+ <div class="two">
+  <div>
+   <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div><label for="att">Expected attendance</label><input id="att" type="number" value="400" min="0"></div>
+    <div><label for="day">Day of week</label><select id="day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select></div>
+    <div><label for="pd">Dish on the menu</label><select id="pd"></select></div>
+    <div><label for="lo">Last leftover (kg)</label><input id="lo" type="number" value="6" min="0" step=".5"></div>
+    <div><label for="lc">Last cooked (kg)</label><input id="lc" type="number" value="80" min="1"></div>
+    <div><label for="sh">Shortage on previous day?</label><select id="sh"><option value="0">No</option><option value="1">Yes</option></select></div>
+   </div>
+  </div>
+  <div class="card">
+   <div>Recommended to cook</div>
+   <div class="rec" id="rec">–</div>
+   <div id="why" class="note"></div>
+  </div>
+ </div>
+ <p class="note">The model considers expected attendance, day of the week, dish popularity, past leftover quantity and earlier shortages. The factors here are sample values for the demo; they would be learned from real canteen data.</p>
+</section>
+
+<section id="surplus">
+ <h2>Surplus Food Alert</h2>
+ <p class="lead">Safe, unserved food can go to authorised food recovery partners instead of the bin.</p>
+ <div class="two">
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+   <div><label for="sk">Surplus quantity (kg)</label><input id="sk" type="number" value="8" min="0" step=".5"></div>
+   <div><label for="sp">Recovery partner</label><select id="sp"><option>City Food Bank</option><option>Annadhanam Trust</option><option>Community Kitchen</option></select></div>
+   <div style="grid-column:1/-1"><label><input type="checkbox" id="safe" style="width:auto"> Food is safe: unserved, covered, and kept hot (above 60 °C) or chilled</label></div>
+   <div style="grid-column:1/-1"><button class="p" onclick="notify()">Notify partner</button></div>
+  </div>
+  <div class="card"><b>Sent alerts</b><ul class="log" id="alerts"><li>No alerts sent.</li></ul></div>
+ </div>
+</section>
+
+<section id="savings">
+ <h2>Savings Dashboard</h2>
+ <p class="lead">Compares this week’s measured waste with the canteen’s usual weekly baseline.</p>
+ <div class="grid" style="margin-bottom:14px">
+  <div><label for="cost">Food cost per kg (₹)</label><input id="cost" type="number" value="55" min="0"></div>
+  <div><label for="base">Usual weekly waste (kg)</label><input id="base" type="number" value="80" min="1"></div>
+ </div>
+ <div class="grid">
+  <div class="card"><div class="stat" id="wk">0 <small>kg wasted this week</small></div></div>
+  <div class="card"><div class="stat" id="red">0 <small>kg waste reduced</small></div></div>
+  <div class="card"><div class="stat" id="sav">₹0 <small>food cost saved</small></div></div>
+ </div>
+</section>
+
+<section>
+ <h2>Demo script</h2>
+ <table>
+  <tr><td>1</td><td>Open this page on the laptop. Put an empty container on the station and press TARE.</td></tr>
+  <tr><td>2</td><td>Add 500 g of rice. The station display and this page show the same reading.</td></tr>
+  <tr><td>3</td><td>Enter attendance and meal details, then read the cooking recommendation.</td></tr>
+  <tr><td>4</td><td>Change the attendance and show the recommendation change.</td></tr>
+ </table>
+</section>
+</main>
+<footer><div class="wrap">FOODGUARD AI · B.Com AF college project · Sibiraj N, 26BAF159</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const dishes={"Rice":{w:18.4,p:.20,pop:.95},"Sambar":{w:9.1,p:.15,pop:.90},"Chapati":{w:6.2,p:.12,pop:.85},"Veg curry":{w:7.5,p:.12,pop:.80},"Curd rice":{w:4.3,p:.18,pop:.70}};
+const dayF={Monday:.95,Tuesday:1,Wednesday:1,Thursday:1,Friday:.9,Saturday:.75};
+let gross=0,tare0=0,sentNet=0,hasC=false,timer=null,total=0,n=0;
+for(const d in dishes){["dish","pd"].forEach(i=>{const o=document.createElement("option");o.textContent=d;$(i).append(o)})}
+const net=()=>Math.max(0,gross-tare0)/1000;
+function show(){$("disp").textContent=net().toFixed(3);$("cont").textContent=hasC?"Container on platform":"No container"}
+function sched(){clearTimeout(timer);$("stat").className="status";$("stat").textContent="Reading… waiting for a stable weight";timer=setTimeout(send,1200)}
+function send(){const w=net(),d=w-sentNet;if(!hasC||d<=0.0005){$("stat").textContent="Stable at "+w.toFixed(3)+" kg";return}
+ sentNet=w;total+=d;n++;dishes[$("dish").value].w+=d;
+ $("stat").className="status ok";$("stat").textContent="Stable. "+w.toFixed(3)+" kg sent to the website.";
+ const li=document.createElement("li");li.textContent=new Date().toLocaleTimeString()+" · "+$("dish").value+" · +"+d.toFixed(3)+" kg";
+ const L=$("log");if(n==1)L.innerHTML="";L.prepend(li);render()}
+function place(){hasC=true;gross=420;tare0=0;sentNet=0;show();$("stat").textContent="Container detected (420 g). Press TARE to zero it."}
+function tare(){if(!hasC){$("stat").textContent="Place a container first.";return}tare0=gross;sentNet=0;show();$("stat").textContent="Tared. Add leftover food."}
+function addG(g){if(!hasC)place();if(!g)return;gross+=g;show();sched()}
+function clearScale(){hasC=false;gross=0;tare0=0;sentNet=0;clearTimeout(timer);show();$("stat").textContent="Container removed."}
+function render(){
+ $("today").innerHTML=total.toFixed(2)+" <small>kg today</small>";$("count").innerHTML=n+" <small>readings sent</small>";$("meals").innerHTML=Math.round(total/.4)+" <small>meals’ worth of food</small>";
+ const e=Object.entries(dishes).sort((a,b)=>b[1].w-a[1].w),mx=e[0][1].w;
+ $("bars").innerHTML=e.map(([k,v])=>`<div class="bar"><span>${k}</span><div><i style="width:${v.w/mx*100}%"></i></div><span>${v.w.toFixed(1)} kg</span></div>`).join("");
+ $("top").textContent=e[0][0]+" is the most wasted dish ("+e[0][1].w.toFixed(1)+" kg this week). Cook it in smaller batches and check demand before refilling.";
+ predict();savings()}
+function predict(){const d=dishes[$("pd").value],a=+$("att").value||0,f=dayF[$("day").value];
+ const rate=Math.min(.25,(+$("lo").value/(+$("lc").value||1))*.5),sh=+$("sh").value?1.1:1;
+ const base=a*d.p*d.pop*f,r=base*(1-rate)*sh;
+ $("rec").textContent=r.toFixed(1)+" kg";
+ $("why").textContent=a+" people × "+d.p+" kg portion × "+d.pop+" popularity × "+f+" day factor"+(rate>0?", trimmed "+Math.round(rate*100)+"% for past leftover":"")+(sh>1?", +10% after a shortage":"")+"."}
+function savings(){const wk=Object.values(dishes).reduce((s,v)=>s+v.w,0),b=+$("base").value||0,red=Math.max(0,b-wk);
+ $("wk").innerHTML=wk.toFixed(1)+" <small>kg wasted this week</small>";$("red").innerHTML=red.toFixed(1)+" <small>kg waste reduced</small>";
+ $("sav").innerHTML="₹"+Math.round(red*(+$("cost").value||0)).toLocaleString("en-IN")+" <small>food cost saved</small>"}
+let na=0;function notify(){if(!$("safe").checked){alert&&0;$("alerts").innerHTML=(na?$("alerts").innerHTML:"")+"<li>Not sent: confirm the food is safe first.</li>";return}
+ if(!na)$("alerts").innerHTML="";na++;const li=document.createElement("li");li.textContent=new Date().toLocaleTimeString()+" · "+$("sk").value+" kg sent to "+$("sp").value;$("alerts").prepend(li)}
+["att","day","pd","lo","lc","sh"].forEach(i=>$(i).addEventListener("input",predict));["cost","base"].forEach(i=>$(i).addEventListener("input",savings));
+show();render();
+</script>
+</body>
+</html>
